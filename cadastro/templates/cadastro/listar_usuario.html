@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Usuários Cadastrados</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'img/zebusat.ico' %}">
+    <style>
+        body {font-family: 'Segoe UI'; background-color: #f9fafb; padding: 40px; text-align: center;}
+        table {margin: auto; border-collapse: collapse; width: 70%;}
+        th, td {border: 1px solid #ccc; padding: 10px;}
+        th {background-color: #2563eb; color: white;}
+        tr:nth-child(even) {background-color: #f1f5f9;}
+        a {text-decoration: none; color: #2563eb;}
+    </style>
+    <link rel="stylesheet" href="{% static 'css/cadastro.css' %}">
+</head>
+<body>
+    <h1>Usuários Cadastrados</h1>
+    <table>
+        <tr>
+            <th>ID</th><th>Usuário</th><th>Email</th><th>Ações</th>
+        </tr>
+        {% for usuario in usuarios %}
+        <tr>
+            <td>{{ usuario.id }}</td>
+            <td>{{ usuario.usuario }}</td>
+            <td>{{ usuario.email }}</td>
+            <td>
+                <a href="{% url 'cadastro:editar_usuario' usuario.id %}">Editar</a> |
+                <a href="{% url 'cadastro:excluir_usuario' usuario.id %}">Excluir</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">Nenhum usuário cadastrado.</td></tr>
+        {% endfor %}
+    </table>
+    
+    <div class="top-actions">
+    <a href="{% url 'cadastro:criar_usuario' %}" class="btn-primary">
+        Novo Usuário
+    </a>
+
+    <a href="{% url 'dashboard:home' %}" class="btn-secondary">
+        Voltar
+    </a>
+</div>
+</body>
+</html>

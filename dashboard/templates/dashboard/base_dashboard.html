@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}ZebuSat Dashboard{% endblock %}</title>
+
+    <!-- CSS do Dashboard -->
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
+</head>
+
+<body>
+
+<header>
+    <h2>ZebuSat Dashboard</h2>
+
+    <div class="top-links">
+        <a href="{% url 'hello:logout' %}">Logout</a>
+
+        {% if request.session.usuario_nome == "Bernadelli" %}
+            <a href="/cadastro/listar/">Admin</a>
+        {% endif %}
+    </div>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+    <h3>Menu</h3>
+
+    <a href="{% url 'dashboard:home' %}">📊 Dashboard</a>
+    <a href="{% url 'dashboard:temperatura' %}">🌡 Temperatura</a>
+    <a href="{% url 'dashboard:tensao' %}">⚡ Tensão</a>
+
+    {% if request.session.usuario_nome == "Bernadelli" %}
+        <hr>
+        <a href="/cadastro/listar/">👤 Usuários</a>
+    {% endif %}
+</aside>
+
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+
+</div>
+
+</body>
+
+<footer class="rodape">
+    <p>ZebuSat Station © 2025</p>
+</footer>
+
+</html>

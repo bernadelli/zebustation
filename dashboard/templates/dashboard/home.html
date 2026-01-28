@@ -1,0 +1,125 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}
+Dashboard | ZebuSat
+{% endblock %}
+
+{% block content %}
+
+<div class="cards">
+
+    <!-- STATUS DO SATÉLITE -->
+    <div class="card">
+        <h3>Status do Satélite</h3>
+        <div class="value">ZebuSat ON</div>
+    </div>
+
+    <!-- ÚLTIMA ATUALIZAÇÃO -->
+    <div class="card">
+        <h3>Última Atualização</h3>
+        <div class="value">Agora</div>
+    </div>
+
+    <!-- CARD TEMPERATURA -->
+    <a href="{% url 'dashboard:temperatura' %}" class="card-link">
+        <div class="card clickable" id="card-temperatura">
+            <h3>🌡️ Temperatura</h3>
+
+            <div class="value">
+                <span id="temperatura-atual">--</span>
+                <span class="unit">°C</span>
+            </div>
+
+            <p class="status">
+                Status: <span id="status-temperatura">--</span>
+            </p>
+        </div>
+    </a>
+
+    <!-- CARD TENSÃO -->
+    <a href="{% url 'dashboard:tensao' %}" class="card-link">
+        <div class="card clickable" id="card-tensao">
+            <h3>⚡ Tensão</h3>
+
+            <div class="value">
+                <span id="tensao-atual">--</span>
+                <span class="unit">V</span>
+            </div>
+
+            <p class="status">
+                Status: <span id="status-tensao">--</span>
+            </p>
+        </div>
+    </a>
+
+</div>
+
+<script>
+function atualizarDashboard() {
+    fetch("/dashboard/api/telemetria/")
+        .then(response => response.json())
+        .then(data => {
+
+            // ===== TEMPERATURA =====
+            const tempValor = document.getElementById("temperatura-atual");
+            const tempStatus = document.getElementById("status-temperatura");
+            const tempCard = document.getElementById("card-temperatura");
+
+            if (data.temperatura.valor !== null) {
+                tempValor.innerText = data.temperatura.valor.toFixed(1);
+                aplicarStatus(
+                    tempCard,
+                    tempStatus,
+                    data.temperatura.status
+                );
+            }
+
+            // ===== TENSAO =====
+            const tensaoValor = document.getElementById("tensao-atual");
+            const tensaoStatus = document.getElementById("status-tensao");
+            const tensaoCard = document.getElementById("card-tensao");
+
+            if (data.tensao.valor !== null) {
+                tensaoValor.innerText = data.tensao.valor.toFixed(2);
+                aplicarStatus(
+                    tensaoCard,
+                    tensaoStatus,
+                    data.tensao.status
+                );
+            }
+        });
+}
+
+function aplicarStatus(card, statusSpan, status) {
+    card.classList.remove("normal", "alerta", "critico");
+    statusSpan.classList.remove(
+        "status-normal",
+        "status-alerta",
+        "status-critico"
+    );
+
+    statusSpan.innerText = status;
+
+    if (status === "Normal") {
+        card.classList.add("normal");
+        statusSpan.classList.add("status-normal");
+    } 
+    else if (status === "Alerta") {
+        card.classList.add("alerta");
+        statusSpan.classList.add("status-alerta");
+    } 
+    else if (status === "Crítico") {
+        card.classList.add("critico");
+        statusSpan.classList.add("status-critico");
+    }
+}
+
+// Primeira carga
+atualizarDashboard();
+
+// Atualização periódica
+setInterval(atualizarDashboard, 5000);
+</script>
+
+
+{% endblock %}

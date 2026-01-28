@@ -1,0 +1,120 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Tensão{% endblock %}
+
+{% block content %}
+<h3>Sensor de Tensão</h3>
+
+<p>
+  <strong>Tensão atual:</strong>
+  <span id="valor-atual">--</span> V
+</p>
+
+<p>
+  <strong>Status:</strong>
+  <span id="status" class="status">--</span>
+</p>
+
+<hr>
+
+<h4>Histórico (últimas leituras)</h4>
+
+<table border="1" cellpadding="5">
+    <thead>
+        <tr>
+            <th>Horário</th>
+            <th>Tensão (V)</th>
+        </tr>
+    </thead>
+    <tbody id="tabela-historico">
+    </tbody>
+</table>
+
+<hr>
+
+<h4>Gráfico de Tensão</h4>
+<canvas id="graficoTensao" width="600" height="300"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const ctx = document.getElementById('graficoTensao').getContext('2d');
+
+const graficoTensao = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: [],
+        datasets: [{
+            label: 'Tensão (V)',
+            data: [],
+            tension: 0.3
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: false }
+        }
+    }
+});
+
+function aplicarStatus(status) {
+    const statusSpan = document.getElementById("status");
+
+    statusSpan.classList.remove(
+        "status-normal",
+        "status-alerta",
+        "status-critico"
+    );
+
+    if (status === "Normal") {
+        statusSpan.classList.add("status-normal");
+    } else if (status === "Alerta") {
+        statusSpan.classList.add("status-alerta");
+    } else if (status === "Crítico") {
+        statusSpan.classList.add("status-critico");
+    }
+
+    statusSpan.innerText = status;
+}
+
+function atualizarTensao() {
+    fetch("/dashboard/api/tensao/")
+        .then(response => response.json())
+        .then(data => {
+
+            // Valor atual
+            document.getElementById("valor-atual").innerText =
+                data.valor !== null ? data.valor.toFixed(2) : "--";
+
+            // Status
+            aplicarStatus(data.status);
+
+            // Histórico (tabela)
+            const tbody = document.getElementById("tabela-historico");
+            tbody.innerHTML = "";
+
+            data.historico.forEach(item => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${item.hora}</td>
+                        <td>${item.valor}</td>
+                    </tr>
+                `;
+            });
+
+            // Gráfico
+            graficoTensao.data.labels = data.historico.map(item => item.hora);
+            graficoTensao.data.datasets[0].data = data.historico.map(item => item.valor);
+            graficoTensao.update();
+        });
+}
+
+// Primeira carga
+atualizarTensao();
+
+// Atualização periódica
+setInterval(atualizarTensao, 5000);
+</script>
+
+{% endblock %}

@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>ZebuSat</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'img/zebusat.ico' %}">
+
+    <style>
+        body {
+            text-align: center;
+            margin-top: 100px;
+            font-family: Arial, sans-serif;
+            background-color: #f7f9fc;
+        }
+
+        /* links do canto superior direito */
+        .top-links {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+        }
+
+        .top-links a {
+            margin-left: 15px;
+            text-decoration: none;
+            color: gray;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .top-links a:hover {
+            color: blue;
+        }
+        
+        /* formulário de login */
+        form {
+            margin-top: 20px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            padding: 8px;
+            margin: 5px;
+            width: 180px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        input[type="submit"] {
+            padding: 8px 16px;
+            background-color: blue;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #0047b3;
+        }
+
+        /* mensagem de erro */
+        .erro {
+            color: red;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        footer {
+            margin-top: 80px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+    {% if messages %}
+    <div style="margin: 20px auto; width: 300px; text-align: center;">
+        {% for message in messages %}
+            <div style="
+                padding: 10px;
+                border-radius: 6px;
+                background-color: #fde047;
+                color: #713f12;
+                margin-bottom: 10px;
+                border: 1px solid #facc15;
+                font-size: 14px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+    <div class="top-links">
+        <a href="#">Missões</a>
+        <a href="#">Contato</a>
+    </div>
+
+    <h1 style="color:blue;">ZebuSat Station</h1>
+    <p>Seja bem-vindo ao Projeto ZebuSat!</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" placeholder="Usuário" name="usuario" required>
+        <input type="password" placeholder="Senha" name="senha" required>
+        <br>
+        <input type="submit" value="Entrar">
+    </form>
+
+    {% if mensagem %}
+        <p class="erro">{{ mensagem }}</p>
+    {% endif %}
+
+    <footer>
+        <p><small>ZebuSat Station &copy; 2025</small></p>
+    </footer>
+</body>
+</html>
