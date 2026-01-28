@@ -1,0 +1,83 @@
+body {
+    text-align: center;
+    margin-top: 100px;
+    font-family: Arial, sans-serif;
+    background-color: #f7f9fc;
+}
+
+/* links do canto superior direito */
+.top-links {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+}
+
+.top-links a {
+    margin-left: 15px;
+    text-decoration: none;
+    color: gray;
+    font-size: 14px;
+    transition: color 0.3s;
+}
+
+.top-links a:hover {
+    color: blue;
+}
+
+/* formulário de login */
+form {
+    margin-top: 20px;
+}
+
+input[type="text"],
+input[type="password"] {
+    padding: 8px;
+    margin: 5px;
+    width: 180px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    text-align: center;
+}
+
+input[type="submit"] {
+    padding: 8px 16px;
+    background-color: blue;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+input[type="submit"]:hover {
+    background-color: #0047b3;
+}
+
+/* mensagem de erro */
+.erro {
+    color: red;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+/* mensagens do Django */
+.mensagem {
+    padding: 10px;
+    border-radius: 6px;
+    background-color: #fde047;
+    color: #713f12;
+    margin-bottom: 10px;
+    border: 1px solid #facc15;
+    font-size: 14px;
+}
+
+/* footer */
+footer {
+    margin-top: 80px;
+    color: #555;
+}
+
+/* título */
+h1 {
+    color: blue;
+}
