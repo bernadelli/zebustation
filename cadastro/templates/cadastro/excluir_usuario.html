@@ -4,76 +4,32 @@
 <head>
     <meta charset="UTF-8">
     <title>Excluir Usuário</title>
+
     <link rel="icon" type="image/x-icon" href="{% static 'img/zebusat.ico' %}">
-    <style>
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            background-color: #f8fafc;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .container {
-            background-color: #ffffff;
-            padding: 40px 60px;
-            border-radius: 15px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            text-align: center;
-            max-width: 420px;
-        }
-        h1 {
-            color: #b91c1c;
-            font-size: 1.8em;
-            margin-bottom: 15px;
-        }
-        p {
-            color: #374151;
-            font-size: 1.1em;
-            margin-bottom: 30px;
-        }
-        strong {
-            color: #dc2626;
-        }
-        button, a {
-            display: inline-block;
-            padding: 10px 25px;
-            border-radius: 8px;
-            text-decoration: none;
-            color: white;
-            font-weight: 600;
-            transition: background-color 0.3s ease, transform 0.1s ease;
-        }
-        button {
-            background-color: #dc2626;
-            border: none;
-            cursor: pointer;
-            margin-right: 10px;
-        }
-        button:hover {
-            background-color: #b91c1c;
-            transform: scale(1.05);
-        }
-        .cancelar {
-            background-color: #6b7280;
-        }
-        .cancelar:hover {
-            background-color: #4b5563;
-            transform: scale(1.05);
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/cadastro.css' %}">
 </head>
-<body>
-    <div class="container">
-        <h1>Excluir Usuário</h1>
-        <p>Tem certeza que deseja excluir o usuário <strong>{{ usuario.usuario }}</strong>?</p>
+<body class="excluir-body">
+
+    <div class="excluir-container">
+        <h1 class="excluir-titulo">Excluir Usuário</h1>
+
+        <p class="excluir-texto">
+            Tem certeza que deseja excluir o usuário
+            <strong>{{ usuario.usuario }}</strong>?
+        </p>
+
         <form method="POST">
             {% csrf_token %}
-            <button type="submit">Excluir</button>
-            <a href="{% url 'cadastro:listar_usuario' %}" class="cancelar">Cancelar</a>
+
+            <button type="submit" class="btn-excluir">
+                Excluir
+            </button>
+
+            <a href="{% url 'cadastro:listar_usuario' %}" class="btn-cancelar">
+                Cancelar
+            </a>
         </form>
     </div>
+
 </body>
 </html>

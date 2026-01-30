@@ -66,3 +66,65 @@ def telemetria_api(request):
 
     return JsonResponse(data)
 
+@login_required
+def temperatura_api(request):
+    leituras = Temperatura.objects.order_by('-timestamp')[:20]
+    ultima = leituras.first()
+
+    historico = [
+        {
+            "hora": l.timestamp.strftime("%H:%M:%S"),
+            "valor": l.valor
+        }
+        for l in reversed(leituras)
+    ]
+
+    if not ultima:
+        return JsonResponse({
+            "temperatura_atual": None,
+            "status": "Indefinido",
+            "historico": []
+        })
+
+    status = "Normal" if ultima.valor < 60 else "Alerta"
+
+    return JsonResponse({
+        "temperatura_atual": ultima.valor,
+        "status": status,
+        "historico": historico
+    })
+
+@login_required
+def tensao_api(request):
+    leituras = Tensao.objects.order_by('-timestamp')[:20]
+    ultima = leituras.first()
+
+    historico = [
+        {
+            "hora": l.timestamp.strftime("%H:%M:%S"),
+            "valor": l.valor
+        }
+        for l in reversed(leituras)
+    ]
+
+    if not ultima:
+        return JsonResponse({
+            "valor": None,
+            "status": "Indefinido",
+            "historico": []
+        })
+
+    valor = ultima.valor
+
+    if valor >= 3.2:
+        status = "Normal"
+    elif valor >= 3.0:
+        status = "Alerta"
+    else:
+        status = "Crítico"
+
+    return JsonResponse({
+        "valor": valor,
+        "status": status,
+        "historico": historico
+    })

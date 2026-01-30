@@ -36,11 +36,21 @@ def editar_usuario(request, id):
         form = UsuarioForm(instance=usuario)
     return render(request, 'cadastro/editar_usuario.html', {'form': form})
 
+
 @login_required
 @admin_required
 def excluir_usuario(request, id):
-    usuario = get_object_or_404(Usuario, id=id)
+    try:
+        usuario = Usuario.objects.get(id=id)
+    except Usuario.DoesNotExist:
+        return redirect('cadastro:listar_usuario')
+
     if request.method == 'POST':
         usuario.delete()
+
+        # 🔔 MENSAGEM DE SUCESSO
+        messages.success(request, f'Usuário "{usuario.usuario}" excluído com sucesso.')
+
         return redirect('cadastro:listar_usuario')
+
     return render(request, 'cadastro/excluir_usuario.html', {'usuario': usuario})

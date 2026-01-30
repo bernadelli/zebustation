@@ -1,24 +1,89 @@
-.top-actions {
-    margin-top: 20px;   
+/* =========================================================
+   BASE GLOBAL
+========================================================= */
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f9fafb;
+    padding: 40px;
+    text-align: center;
+    margin: 0;
 }
 
-.top-actions a {
+a {
+    text-decoration: none;
+    color: #2563eb;
+}
+
+/* =========================================================
+   TABELA — LISTAR USUÁRIOS
+========================================================= */
+
+table {
+    margin: auto;
+    border-collapse: collapse;
+    width: 70%;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+}
+
+th {
+    background-color: #2563eb;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background-color: #f1f5f9;
+}
+
+/* =========================================================
+   FORMULÁRIOS — CRIAR / EDITAR
+========================================================= */
+
+form {
+    display: inline-block;
+    background: white;
+    padding: 30px 50px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+input {
+    margin-bottom: 15px;
+}
+
+/* =========================================================
+   AÇÕES (BOTÕES PADRÃO)
+========================================================= */
+
+.top-actions {
+    margin-top: 20px;
+}
+
+.top-actions a,
+.top-actions button {
     margin-right: 10px;
     padding: 6px 14px;
-    text-decoration: none;
     border-radius: 5px;
     font-size: 14px;
+    border: none;
+    cursor: pointer;
 }
 
+/* Primário */
 .btn-primary {
-    background-color: #0066cc;
+    background-color: #2563eb;
     color: white;
 }
 
 .btn-primary:hover {
-    background-color: #004c99;
+    background-color: #1d4ed8;
 }
 
+/* Secundário */
 .btn-secondary {
     background-color: #e0e0e0;
     color: #333;
@@ -26,4 +91,104 @@
 
 .btn-secondary:hover {
     background-color: #cfcfcf;
+}
+
+/* =========================================================
+   MENSAGENS
+========================================================= */
+
+.mensagens {
+    width: 70%;
+    margin: 20px auto;
+}
+
+.mensagem.sucesso {
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid #86efac;
+}
+
+/* =========================================================
+   EXCLUIR USUÁRIO — LAYOUT ESPECÍFICO
+========================================================= */
+
+/* Body exclusivo do excluir_usuario */
+.excluir-body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+/* Container (card) */
+.excluir-container {
+    background-color: #ffffff;
+    padding: 40px 60px;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    text-align: center;
+    max-width: 420px;
+}
+
+/* Título */
+.excluir-container h1 {
+    color: #b91c1c;
+    font-size: 1.8em;
+    margin-bottom: 15px;
+}
+
+/* Texto */
+.excluir-container p {
+    color: #374151;
+    font-size: 1.1em;
+    margin-bottom: 30px;
+}
+
+.excluir-container strong {
+    color: #dc2626;
+}
+
+/* =========================================================
+   BOTÕES — EXCLUIR
+========================================================= */
+
+.btn-excluir,
+.btn-cancelar {
+    display: inline-block;
+    padding: 10px 25px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: white;
+    font-weight: 600;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+}
+
+/* Confirmar exclusão */
+.btn-excluir {
+    background-color: #dc2626;
+    border: none;
+    cursor: pointer;
+    margin-right: 10px;
+}
+
+.btn-excluir:hover {
+    background-color: #b91c1c;
+    transform: scale(1.05);
+}
+
+/* Cancelar */
+.btn-cancelar {
+    background-color: #6b7280;
+}
+
+.btn-cancelar:hover {
+    background-color: #4b5563;
+    transform: scale(1.05);
 }

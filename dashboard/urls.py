@@ -8,5 +8,8 @@ urlpatterns = [
     path('temperatura/', views.temperatura, name='temperatura'),
     path('tensao/', views.tensao, name='tensao'),
     path('api/telemetria/', views.telemetria_api, name='telemetria_api'),
+    path("api/temperatura/", views.temperatura_api, name="temperatura_api"),
+    path("api/tensao/", views.tensao_api, name="tensao_api"),
+
     
 ]

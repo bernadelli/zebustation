@@ -4,31 +4,29 @@
 <head>
     <meta charset="UTF-8">
     <title>Cadastrar Usuário</title>
+
     <link rel="icon" type="image/x-icon" href="{% static 'img/zebusat.ico' %}">
-    <style>
-        body {font-family: 'Segoe UI'; background-color: #f3f4f6; text-align: center; padding: 50px;}
-        form {display: inline-block; background: white; padding: 30px 50px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);}
-        input {margin-bottom: 15px;}
-        button {background-color: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer;}
-        button:hover {background-color: #1d4ed8;}
-    </style>
-    <link rel="stylesheet" href="{% static 'css/cadastro.css' %}">
+    <link rel="stylesheet" href="{% static 'css/cadastro.css' %}?v=4">
 </head>
+
 <body>
+
     <h1>Cadastrar Usuário</h1>
-    <form method="POST">
-    {% csrf_token %}
-    {{ form.as_p }}
 
-    <div class="top-actions">
-        <button type="submit" class="btn-primary">
-            Salvar
-        </button>
+    <form method="POST" class="form-cadastro">
+        {% csrf_token %}
+        {{ form.as_p }}
 
-        <a href="{% url 'cadastro:listar_usuario' %}" class="btn-secondary">
-            Listar
-        </a>
-    </div>
-</form>
+        <div class="top-actions">
+            <button type="submit" class="btn-primary">
+                Salvar
+            </button>
+
+            <a href="{% url 'cadastro:listar_usuario' %}" class="btn-secondary">
+                Listar
+            </a>
+        </div>
+    </form>
+
 </body>
 </html>
