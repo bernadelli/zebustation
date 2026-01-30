@@ -10,8 +10,8 @@
 </head>
 
 <body>
-
-    <h1>Editando: {{ usuario.usuario }}</h1>
+    
+    <h1>Editando: {{ form.instance.usuario }}</h1>
 
     <form method="POST" class="form-cadastro">
         {% csrf_token %}
