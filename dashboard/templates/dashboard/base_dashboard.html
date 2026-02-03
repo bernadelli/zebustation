@@ -7,6 +7,8 @@
 
     <!-- CSS do Dashboard -->
     <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <!-- <link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}"> -->
+
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
@@ -29,18 +31,17 @@
 <div class="layout">
 
     <aside class="sidebar">
-    <h3>Menu</h3>
+        <h3>Menu</h3>
 
-    <a href="{% url 'dashboard:home' %}">📊 Dashboard</a>
-    <a href="{% url 'dashboard:temperatura' %}">🌡 Temperatura</a>
-    <a href="{% url 'dashboard:tensao' %}">⚡ Tensão</a>
+        <a href="{% url 'dashboard:home' %}">📊 Dashboard</a>
+        <a href="{% url 'dashboard:temperatura' %}">🌡 Temperatura</a>
+        <a href="{% url 'dashboard:tensao' %}">⚡ Tensão</a>
 
-    {% if request.session.usuario_nome == "Bernadelli" %}
-        <hr>
-        <a href="/cadastro/listar/">👤 Usuários</a>
-    {% endif %}
-</aside>
-
+        {% if request.session.usuario_nome == "Bernadelli" %}
+            <hr>
+            <a href="/cadastro/listar/">👤 Usuários</a>
+        {% endif %}
+    </aside>
 
     <main class="content">
         {% block content %}{% endblock %}
@@ -48,10 +49,15 @@
 
 </div>
 
-</body>
-
 <footer class="rodape">
-    <p>ZebuSat Station © 2025</p>
+    <p>ZebuSat Station © 2026</p>
 </footer>
 
+<!-- Chart.js GLOBAL -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Scripts específicos de cada página -->
+{% block scripts %}{% endblock %}
+
+</body>
 </html>

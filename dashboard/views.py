@@ -4,71 +4,32 @@ from dashboard.decorators import login_required
 from dashboard.models import Temperatura, Tensao
 
 
+# =========================
+# PÁGINAS
+# =========================
+
 @login_required
 def home(request):
-    return render(request, 'dashboard/home.html')
+    return render(request, "dashboard/home.html")
 
 
 @login_required
 def temperatura(request):
-    return render(request, 'dashboard/temperatura.html')
+    return render(request, "dashboard/temperatura.html")
 
 
 @login_required
 def tensao(request):
-    return render(request, 'dashboard/tensao.html')
+    return render(request, "dashboard/tensao.html")
 
 
-@login_required
-def telemetria_api(request):
-    # Última temperatura
-    temp = Temperatura.objects.order_by('-timestamp').first()
-    tensao = Tensao.objects.order_by('-timestamp').first()
-
-    # --- Temperatura ---
-    if temp:
-        temp_valor = temp.valor
-        temp_status = "Normal" if temp.valor < 60 else "Alerta"
-        timestamp = temp.timestamp
-    else:
-        temp_valor = None
-        temp_status = "Indefinido"
-        timestamp = None
-
-    # --- Tensão ---
-    if tensao:
-        v = tensao.valor
-        if v >= 3.2:
-            tensao_status = "Normal"
-        elif v >= 3.0:
-            tensao_status = "Alerta"
-        else:
-            tensao_status = "Crítico"
-        tensao_valor = v
-        timestamp = tensao.timestamp if not timestamp else max(timestamp, tensao.timestamp)
-    else:
-        tensao_valor = None
-        tensao_status = "Indefinido"
-
-    data = {
-        "timestamp": timestamp.strftime("%H:%M:%S") if timestamp else "--",
-
-        "temperatura": {
-            "valor": temp_valor,
-            "status": temp_status
-        },
-
-        "tensao": {
-            "valor": tensao_valor,
-            "status": tensao_status
-        }
-    }
-
-    return JsonResponse(data)
+# =========================
+# API – TEMPERATURA
+# =========================
 
 @login_required
 def temperatura_api(request):
-    leituras = Temperatura.objects.order_by('-timestamp')[:20]
+    leituras = Temperatura.objects.order_by("-timestamp")[:20]
     ultima = leituras.first()
 
     historico = [
@@ -94,9 +55,14 @@ def temperatura_api(request):
         "historico": historico
     })
 
+
+# =========================
+# API – TENSÃO
+# =========================
+
 @login_required
 def tensao_api(request):
-    leituras = Tensao.objects.order_by('-timestamp')[:20]
+    leituras = Tensao.objects.order_by("-timestamp")[:20]
     ultima = leituras.first()
 
     historico = [
@@ -105,26 +71,51 @@ def tensao_api(request):
             "valor": l.valor
         }
         for l in reversed(leituras)
+        
     ]
-
+    
     if not ultima:
         return JsonResponse({
-            "valor": None,
+            "tensao_atual": None,
             "status": "Indefinido",
             "historico": []
         })
 
-    valor = ultima.valor
-
-    if valor >= 3.2:
+    v = ultima.valor
+    if v >= 3.2:
         status = "Normal"
-    elif valor >= 3.0:
+    elif v >= 3.0:
         status = "Alerta"
     else:
         status = "Crítico"
 
     return JsonResponse({
-        "valor": valor,
+        "tensao_atual": v,
         "status": status,
         "historico": historico
+    })
+
+
+# =========================
+# API – DASHBOARD (RESUMO)
+# =========================
+
+@login_required
+def telemetria_api(request):
+    temp = Temperatura.objects.order_by("-timestamp").first()
+    tensao = Tensao.objects.order_by("-timestamp").first()
+
+    return JsonResponse({
+        "temperatura": {
+            "valor": temp.valor if temp else None,
+            "status": "Normal" if temp and temp.valor < 60 else "Alerta" if temp else "Indefinido"
+        },
+        "tensao": {
+            "valor": tensao.valor if tensao else None,
+            "status": (
+                "Normal" if tensao and tensao.valor >= 3.2 else
+                "Alerta" if tensao and tensao.valor >= 3.0 else
+                "Crítico" if tensao else "Indefinido"
+            )
+        }
     })

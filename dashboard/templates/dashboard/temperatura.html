@@ -1,115 +1,151 @@
-{% extends "dashboard/base_dashboard.html" %}
+{% extends 'dashboard/base_dashboard.html' %}
 
-{% block title %}Temperatura{% endblock %}
+{% block title %}Temperatura | ZebuSat{% endblock %}
 
 {% block content %}
-<h3>Sensor de Temperatura</h3>
 
-<p>
-  <strong>Temperatura atual:</strong>
-  <span id="temp-atual">{{ temperatura_atual }}</span> °C
-</p>
+<h2>🌡️ Telemetria de Temperatura</h2>
 
-<p>
-  <strong>Status:</strong>
-  <span id="status-temp">{{ status }}</span>
-</p>
+<div class="card">
+    <p>
+        Valor atual:
+        <strong><span id="temp-atual"></span> °C</strong>
+    </p>
+
+    <p>
+        Status:
+        <strong><span id="temp-status"></span></strong>
+    </p>
+</div>
+
+<hr>
+
+<div class="grafico-container">
+    <canvas id="grafico-temperatura"></canvas>
+</div>
 
 <hr>
 
 <h4>Histórico (últimas leituras)</h4>
 
-<table border="1" cellpadding="5">
-    <tr>
-        <th>Horário</th>
-        <th>Temperatura (°C)</th>
-    </tr>
-
-    {% for leitura in historico %}
-    <tr>
-        <td>{{ leitura.timestamp|date:"H:i:s" }}</td>
-        <td>{{ leitura.valor }}</td>
-    </tr>
-    {% empty %}
-    <tr>
-        <td colspan="2">Nenhuma leitura registrada</td>
-    </tr>
-    {% endfor %}
+<table class="tabela">
+    <thead>
+        <tr>
+            <th>Horário</th>
+            <td> </td>
+            <th>Temperatura ( °C)</th>
+        </tr>
+    </thead>
+    <tbody id="tabela-historico">
+    </tbody>
 </table>
 
+<hr>
+
 <script>
-function atualizarTemperatura() {
+let graficoTemp = null;
+
+function carregarTemperatura() {
     fetch("/dashboard/api/temperatura/")
         .then(response => response.json())
         .then(data => {
-            // Atualiza temperatura atual
-            document.getElementById("temp-atual").innerText = data.temperatura_atual;
-            document.getElementById("status-temp").innerText = data.status;
 
-            // Atualiza tabela
-            let linhas = `
-                <tr>
-                    <th>Horário</th>
-                    <th>Temperatura (°C)</th>
-                </tr>
-            `;
+            // ===== Valor atual =====
+            document.getElementById("temp-atual").innerText =
+                data.temperatura_atual !== null
+                ? data.temperatura_atual.toFixed(1)
+                : "--";
+
+            document.getElementById("temp-status").innerText = data.status;
+
+            // ===== Histórico (tabela) =====
+            const tbody = document.getElementById("tabela-historico");
+            tbody.innerHTML = "";
 
             data.historico.forEach(item => {
-                linhas += `
+                tbody.innerHTML += `
                     <tr>
                         <td>${item.hora}</td>
-                        <td>${item.valor}</td>
+                        <td>--> </td>
+                        <td>${item.valor.toFixed(1)}</td>
                     </tr>
                 `;
             });
 
-            document.querySelector("table").innerHTML = linhas;
+            // ===== Gráfico =====
+            const labels = data.historico.map(p => p.hora);
+            const valores = data.historico.map(p => p.valor);
 
-            // 🔥 Atualiza gráfico
-            graficoTemperatura.data.labels = data.historico.map(item => item.hora);
-            graficoTemperatura.data.datasets[0].data = data.historico.map(item => item.valor);
-            graficoTemperatura.update();
+            const ctx = document
+                .getElementById("grafico-temperatura")
+                .getContext("2d");
+
+            if (graficoTemp) {
+                graficoTemp.destroy();
+            }
+
+            graficoTemp = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Temperatura (°C)",
+                        data: valores,
+                        tension: 0.3,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: false }
+                    }
+                }
+            });
         });
 }
 
 // Primeira carga
-atualizarTemperatura();
+carregarTemperatura();
 
-// Atualiza a cada 5 segundos
-setInterval(atualizarTemperatura, 5000);
+// Atualização automática
+setInterval(carregarTemperatura, 5000);
 </script>
-
-<hr>
-
-<h4>Gráfico de Temperatura</h4>
-<canvas id="graficoTemperatura" width="600" height="300"></canvas>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-const ctx = document.getElementById('graficoTemperatura').getContext('2d');
+document.addEventListener("DOMContentLoaded", () => {
 
-const graficoTemperatura = new Chart(ctx, {
-    type: 'line',
-    data: {
-        labels: [],
-        datasets: [{
-            label: 'Temperatura (°C)',
-            data: [],
-            borderColor: 'red',
-            backgroundColor: 'rgba(255, 0, 0, 0.1)',
-            tension: 0.3
-        }]
-    },
-    options: {
-        responsive: true,
-        scales: {
-            y: {
-                beginAtZero: false
-            }
-        }
-    }
+    const canvas = document.getElementById("grafico-temperatura");
+    console.log("Canvas:", canvas);
+
+    if (!canvas) return;
+
+    fetch("/dashboard/api/temperatura/")
+        .then(r => r.json())
+        .then(data => {
+
+            new Chart(canvas.getContext("2d"), {
+                type: "line",
+                data: {
+                    labels: data.historico.map(p => p.hora),
+                    datasets: [{
+                        label: "Temperatura (°C)",
+                        data: data.historico.map(p => p.valor),
+                        borderWidth: 2,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+        });
 });
 </script>
+
 
 {% endblock %}
